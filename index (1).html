@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소원 우체국 · 산타 베이비</title>
+<meta name="description" content="크리스마스 마을 소원 우체국 3번 창구, 산타 민기 앞으로 편지를 부쳐 보세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#121c36;
+    --night2:#1c2a50;
+    --paper:#fbf6ea;
+    --paper-line:#e8dcc2;
+    --ink:#3a2f2a;
+    --ink-soft:#7a6a5e;
+    --gold:#f2c14e;
+    --red:#b23a3a;
+    --red-soft:#d9726b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{background:#1c2a50}
+  body{
+    min-height:100vh;
+    font-family:"Gowun Batang",serif;
+    color:#f3ecdf;
+    background:
+      radial-gradient(ellipse 80% 40% at 50% -5%, rgba(120,220,180,.22), transparent 70%),
+      radial-gradient(ellipse 60% 30% at 20% 0%, rgba(170,130,230,.18), transparent 70%),
+      linear-gradient(180deg,var(--night) 0%, var(--night2) 60%, #24345e 100%);
+    background-attachment:fixed;
+    overflow-x:hidden;
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:56px 20px 80px}
+
+  /* header */
+  .lamps{display:flex;justify-content:center;gap:22px;margin-bottom:22px}
+  .lamp{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px 4px rgba(242,193,78,.55);animation:glow 3.2s ease-in-out infinite}
+  .lamp:nth-child(2){animation-delay:.8s}.lamp:nth-child(3){animation-delay:1.6s}.lamp:nth-child(4){animation-delay:2.4s;opacity:.35;box-shadow:none}
+  @keyframes glow{50%{box-shadow:0 0 22px 7px rgba(242,193,78,.75)}}
+  .kicker{text-align:center;letter-spacing:.35em;font-size:12px;color:#c9bfd8;margin:0}
+  h1{text-align:center;font-family:"Nanum Pen Script",cursive;font-weight:400;font-size:64px;line-height:1;margin:10px 0 6px;color:#fff6e2;text-shadow:0 2px 18px rgba(242,193,78,.25)}
+  .sub{text-align:center;color:#d8cfbf;font-size:15px;margin:0 0 30px}
+  .address{
+    margin:0 auto 34px;max-width:440px;padding:16px 20px;border:1px dashed rgba(243,236,223,.35);border-radius:6px;
+    font-size:13.5px;line-height:1.75;color:#e9e0cf;text-align:center
+  }
+  .address b{color:#fff;font-weight:700}
+  .address .en{display:block;margin-top:6px;font-size:11.5px;color:#a9a3b8;letter-spacing:.02em}
+
+  .greeting{font-size:16px;line-height:1.95;color:#efe7d8;margin:0 0 34px;padding:0 4px}
+  .greeting .sign{display:block;text-align:right;font-family:"Nanum Pen Script",cursive;font-size:26px;color:var(--gold);margin-top:6px}
+
+  /* letter paper */
+  .letter{
+    position:relative;background:var(--paper);color:var(--ink);border-radius:4px;
+    padding:38px 34px 30px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45), 0 2px 0 rgba(255,255,255,.4) inset;
+    transition:transform .9s cubic-bezier(.6,-0.2,.35,1), opacity .6s ease .35s;
+  }
+  .letter::before{ /* torn top edge feel */
+    content:"";position:absolute;left:0;right:0;top:-6px;height:12px;
+    background:radial-gradient(circle at 6px 0,transparent 6px,var(--paper) 6.5px) repeat-x;background-size:12px 12px;
+  }
+  .stamp{
+    position:absolute;top:22px;right:24px;width:74px;height:88px;background:#fff;padding:5px;
+    transform:rotate(4deg);box-shadow:0 1px 3px rgba(0,0,0,.18);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,radial-gradient(circle 3px at 50% 50%,transparent 95%,#000) -4.5px -4.5px/9px 9px;
+            mask:linear-gradient(#000 0 0) content-box,radial-gradient(circle 3px at 50% 50%,transparent 95%,#000) -4.5px -4.5px/9px 9px;
+  }
+  .stamp-in{width:100%;height:100%;background:linear-gradient(160deg,#c34a43,#8e2b2b);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fbefd9;text-align:center}
+  .stamp-in svg{width:34px;height:34px}
+  .stamp-in small{font-size:9px;letter-spacing:.1em;margin-top:3px}
+  .to{font-size:14px;color:var(--ink-soft);margin:0 0 22px;padding-right:90px;line-height:1.6}
+  .to strong{color:var(--ink);font-size:17px}
+
+  .field{margin:0 0 22px}
+  .field label,fieldset legend{display:block;font-weight:700;font-size:15px;margin:0 0 6px;color:var(--ink)}
+  .hint{display:block;font-size:12.5px;color:var(--ink-soft);margin:-2px 0 8px;line-height:1.55}
+  input[type=text],textarea{
+    width:100%;border:none;border-bottom:1.5px solid var(--paper-line);background:transparent;
+    font-family:"Nanum Pen Script",cursive;font-size:25px;color:#2c2622;padding:4px 2px;outline:none;
+    transition:border-color .2s;
+  }
+  input[type=text]:focus,textarea:focus{border-bottom-color:var(--red-soft)}
+  textarea{
+    min-height:280px;resize:vertical;border:none;line-height:38px;padding:0 2px;
+    background-image:linear-gradient(transparent 37px,var(--paper-line) 37px,var(--paper-line) 38px);
+    background-size:100% 38px;background-attachment:local;
+  }
+  #num{max-width:140px;letter-spacing:.2em}
+  fieldset{border:none;padding:0;margin:0 0 22px}
+  .choice{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;margin:8px 0;cursor:pointer}
+  .choice input{margin-top:4px;accent-color:var(--red)}
+  .err{display:none;color:var(--red);font-size:13px;margin-top:6px}
+  .field.bad .err,fieldset.bad .err{display:block}
+  .field.bad input,.field.bad textarea{border-bottom-color:var(--red)}
+
+  .send{
+    display:block;width:100%;margin:28px 0 4px;padding:16px;border:none;border-radius:3px;cursor:pointer;
+    font-family:"Gowun Batang",serif;font-weight:700;font-size:17px;letter-spacing:.08em;
+    background:var(--red);color:#fff7ec;box-shadow:0 4px 0 #7f2525;transition:transform .1s, box-shadow .1s, background .2s;
+  }
+  .send:hover{background:#c04440}
+  .send:active{transform:translateY(3px);box-shadow:0 1px 0 #7f2525}
+  .send[disabled]{opacity:.6;cursor:wait}
+  .formerr{display:none;text-align:center;color:var(--red);font-size:14px;margin-top:10px}
+
+  .letter.sent{transform:translateY(-40px) scale(.35) rotate(-6deg);opacity:0}
+
+  /* envelope / result */
+  .result{display:none;text-align:center;padding:20px 0 0}
+  .result.show{display:block;animation:rise .8s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .envelope{position:relative;width:min(340px,86vw);aspect-ratio:1.6;margin:0 auto 26px;background:#efe4cc;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden}
+  .envelope::before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 49.5%,#dccfb2 50%) , linear-gradient(205deg,transparent 49.5%,#e4d8bd 50%);}
+  .envelope .addr{position:absolute;left:22px;bottom:20px;text-align:left;color:#4a3d33;font-size:12px;line-height:1.6}
+  .envelope .addr b{font-family:"Nanum Pen Script",cursive;font-size:24px;font-weight:400}
+  .postmark{
+    position:absolute;right:20px;top:16px;width:86px;height:86px;border-radius:50%;border:2.5px solid rgba(178,58,58,.8);
+    color:rgba(178,58,58,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:10px;line-height:1.3;transform:rotate(-12deg) scale(1.6);opacity:0;animation:stampIn .5s cubic-bezier(.3,1.6,.6,1) .6s forwards;
+  }
+  .postmark strong{font-size:15px;letter-spacing:.05em}
+  @keyframes stampIn{to{transform:rotate(-12deg) scale(1);opacity:1}}
+  .result h2{font-family:"Nanum Pen Script",cursive;font-weight:400;font-size:40px;margin:0 0 10px;color:#fff6e2}
+  .result p{color:#e6dccb;line-height:1.85;margin:0 0 8px;font-size:15.5px}
+  .result .numbig{display:inline-block;font-family:"Nanum Pen Script",cursive;font-size:34px;color:var(--gold);letter-spacing:.15em;margin:2px 0 6px}
+  .again{margin-top:20px;background:none;border:1px solid rgba(243,236,223,.5);color:#f3ecdf;padding:10px 20px;border-radius:3px;font-family:inherit;font-size:14px;cursor:pointer}
+  .again:hover{background:rgba(255,255,255,.08)}
+
+  .closed{display:none;text-align:center;padding:40px 10px;line-height:1.9;color:#e6dccb}
+  .closed h2{font-family:"Nanum Pen Script",cursive;font-weight:400;font-size:38px;color:#fff6e2;margin:0 0 8px}
+
+  /* notices */
+  .notice{margin-top:42px;font-size:13.5px;line-height:1.85;color:#cfc6b6}
+  .notice h3{font-size:14px;letter-spacing:.2em;color:#f3ecdf;margin:0 0 10px;font-weight:700}
+  .notice ul{margin:0;padding-left:18px}
+  .notice li{margin:0 0 4px}
+  .care{
+    margin-top:22px;padding:16px 18px;border-left:3px solid var(--gold);background:rgba(255,255,255,.05);border-radius:0 4px 4px 0;
+    font-size:14px;line-height:1.85;color:#efe7d8
+  }
+  .care b{color:#fff}
+  .care a{color:var(--gold)}
+  /* tabs */
+  .tabs{display:flex;justify-content:center;gap:8px;margin:0 0 32px}
+  .tab{background:none;border:1px solid rgba(243,236,223,.4);color:#e9e0cf;padding:9px 22px;border-radius:999px;font-family:inherit;font-size:14.5px;cursor:pointer;transition:background .2s,color .2s}
+  .tab:hover{background:rgba(255,255,255,.08)}
+  .tab[aria-selected="true"]{background:#f3ecdf;color:var(--night);border-color:#f3ecdf;font-weight:700}
+  [hidden]{display:none!important}
+
+  /* mailbox */
+  .lookup{padding-top:30px}
+  .lookup .row{display:flex;gap:16px;flex-wrap:wrap}
+  .lookup .row .field{flex:1 1 180px}
+  .mailbox-note{font-size:13px;color:var(--ink-soft);line-height:1.7;margin:4px 0 0}
+  .notyet{text-align:center;padding:34px 10px 6px;color:#e6dccb;line-height:1.9}
+  .notyet h2{font-family:"Nanum Pen Script",cursive;font-weight:400;font-size:36px;color:#fff6e2;margin:0 0 6px}
+  .reply{
+    margin-top:34px;position:relative;background:var(--paper);color:var(--ink);border-radius:4px;padding:38px 34px 34px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);transform-origin:top center;animation:unfold .9s cubic-bezier(.2,.8,.2,1) both
+  }
+  @keyframes unfold{from{opacity:0;transform:perspective(900px) rotateX(-70deg) translateY(-20px)}to{opacity:1;transform:none}}
+  .reply .postmark{position:absolute;right:24px;top:20px;opacity:1;transform:rotate(-12deg);animation:none;width:78px;height:78px;font-size:9.5px}
+  .reply .to{margin-bottom:18px}
+  .reply .quote{
+    margin:0 0 22px;padding:2px 0 2px 14px;border-left:3px solid var(--paper-line);
+    font-size:14px;line-height:1.8;color:var(--ink-soft);white-space:pre-wrap
+  }
+  .reply .quote small{display:block;font-size:12px;letter-spacing:.08em;margin-bottom:2px}
+  .reply-body{
+    font-family:"Nanum Pen Script",cursive;font-size:26px;line-height:38px;color:#2c2622;white-space:pre-wrap;word-break:keep-all;
+    background-image:linear-gradient(transparent 37px,var(--paper-line) 37px,var(--paper-line) 38px);background-size:100% 38px;
+    padding-bottom:2px;margin:0
+  }
+  .reply .from{text-align:right;margin:22px 0 0;line-height:1.6}
+  .reply .from span{display:block;font-size:12.5px;color:var(--ink-soft)}
+  .reply .from b{font-family:"Nanum Pen Script",cursive;font-weight:400;font-size:30px;color:var(--red)}
+
+  footer{margin-top:44px;text-align:center;font-size:12px;color:#9c97ab;letter-spacing:.08em}
+
+  @media (max-width:520px){
+    .reply{padding:32px 20px 26px}
+    .reply .postmark{width:66px;height:66px;right:10px;top:12px;font-size:7px;line-height:1.25}
+    .reply .postmark strong{font-size:12px}
+    main{padding-top:40px}
+    h1{font-size:52px}
+    .letter{padding:32px 20px 24px}
+    .stamp{width:60px;height:72px;right:14px;top:16px}
+    .stamp-in svg{width:26px;height:26px}
+    .to{padding-right:70px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .lamp,.postmark,.result.show,.reply{animation:none!important}
+    .postmark{opacity:1;transform:rotate(-12deg)}
+    .letter{transition:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main>
+  <div class="lamps" aria-hidden="true"><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span></div>
+  <p class="kicker">CHRISTMAS VILLAGE · WISH POST OFFICE</p>
+  <h1>소원 우체국</h1>
+  <p class="sub">〈산타 베이비〉의 크리스마스 마을에서 편지를 받습니다</p>
+
+  <div class="address">
+    [12-25] 북극점 너머 하늘접힘구 크리스마스 마을<br>
+    광장로 1, 느린 시계탑 앞 소원 우체국 3번 창구<br>
+    <b>산타 민기 앞</b>
+    <span class="en">Santa Minki, Window No. 3 · Wish Post Office, 1 Clocktower Square · Christmas Village, The Fold of the Sky · Beyond the North Pole · 12-25</span>
+  </div>
+
+  <p class="greeting">
+    안녕하세요, 소원 우체국 3번 창구의 산타 민기예요.<br>
+    올해 크리스마스에 바라는 것이 있다면, 아니면 그냥 누군가 들어 줬으면 하는 이야기가 있다면 편지로 보내 주세요.
+    아이여도 어른이어도 괜찮아요. 간절한 편지는 꼭 닿거든요.<br>
+    아, 처리 불가 상자는 이제 없어요.
+    <span class="sign">— 산타 민기</span>
+  </p>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" role="tab" id="tab-write" aria-controls="letterWrap" aria-selected="true">편지 쓰기</button>
+    <button type="button" class="tab" role="tab" id="tab-mailbox" aria-controls="mailbox" aria-selected="false">답장함</button>
+  </div>
+
+  <section id="letterWrap" role="tabpanel" aria-labelledby="tab-write">
+    <form class="letter" id="letter" novalidate>
+      <div class="stamp" aria-hidden="true"><div class="stamp-in">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#fbefd9" stroke-width="1.6" stroke-linecap="round"><circle cx="20" cy="20" r="3"/><path d="M20 5v8M20 27v8M5 20h8M27 20h8M9.5 9.5l5.6 5.6M24.9 24.9l5.6 5.6M30.5 9.5l-5.6 5.6M15.1 24.9l-5.6 5.6"/></svg>
+        <small>12-25</small>
+      </div></div>
+
+      <p class="to">받는 사람<br><strong>산타 민기</strong> · 소원 우체국 3번 창구</p>
+
+      <div class="field" id="f-nick">
+        <label for="nick">보내는 사람</label>
+        <span class="hint">마을에서 불릴 닉네임을 적어 주세요. 실명은 적지 않아도 돼요.</span>
+        <input type="text" id="nick" maxlength="30" autocomplete="off" placeholder="닉네임">
+        <span class="err">닉네임을 적어 주세요.</span>
+      </div>
+
+      <div class="field" id="f-num">
+        <label for="num">편지 번호</label>
+        <span class="hint">숫자 네 자리를 정해 주세요. 답장을 찾을 때 닉네임과 함께 쓰는 번호예요. 잊지 않게 꼭 적어 두세요.</span>
+        <input type="text" id="num" inputmode="numeric" autocomplete="off" placeholder="1225">
+        <span class="err">숫자 네 자리로 적어 주세요.</span>
+      </div>
+
+      <div class="field" id="f-body">
+        <label for="body">편지</label>
+        <textarea id="body" placeholder="산타 민기에게,"></textarea>
+        <span class="err">편지 내용을 적어 주세요.</span>
+      </div>
+
+      <div class="field" id="f-wish">
+        <label for="wish">크리스마스 선물로 원하는 것</label>
+        <input type="text" id="wish" maxlength="200" autocomplete="off" placeholder="무엇이든 좋아요">
+        <span class="err">받고 싶은 것을 적어 주세요.</span>
+      </div>
+
+      <fieldset id="f-open">
+        <legend>편지 공개 동의</legend>
+        <span class="hint">민기의 답장은 이 우체국 답장함에 도착해요. 답장함은 닉네임과 편지 번호를 아는 사람이면 누구나 열 수 있어요.</span>
+        <label class="choice"><input type="radio" name="open" value="편지 일부가 답장과 함께 공개되어도 괜찮아요."> 편지 일부가 답장과 함께 공개되어도 괜찮아요.</label>
+        <label class="choice"><input type="radio" name="open" value="답장만 공개해 주세요."> 답장만 공개해 주세요.</label>
+        <span class="err">둘 중 하나를 골라 주세요.</span>
+      </fieldset>
+
+      <button type="submit" class="send" id="send">편지 부치기</button>
+      <p class="formerr" id="formerr">눈보라 때문에 편지가 돌아왔어요. 인터넷 연결을 확인하고 잠시 뒤 다시 부쳐 주세요.</p>
+    </form>
+
+    <div class="result" id="result" role="status" aria-live="polite">
+      <div class="envelope" aria-hidden="true">
+        <div class="postmark"><span>느린 시계 소인</span><strong>12-25</strong><span>크리스마스 마을</span></div>
+        <div class="addr">받는 사람<br><b>산타 민기</b><br>소원 우체국 3번 창구</div>
+      </div>
+      <h2>편지가 3번 창구에 도착했어요</h2>
+      <p>답장이 도착하면 <b>답장함</b>에서 닉네임과 이 번호로 찾을 수 있어요.</p>
+      <span class="numbig" id="numShow">0000</span>
+      <p>느린 시계로는 하루, 바깥에서는 열흘쯤 걸릴지도 몰라요.<br>그래도 꼭 읽을게요. 끝까지요.</p>
+      <button type="button" class="again" id="again">한 통 더 쓰기</button>
+    </div>
+
+    <div class="closed" id="closed">
+      <h2>올해의 우체국은 문을 닫았어요</h2>
+      <p>보내 주신 편지들은 하나도 빠짐없이 읽고 있어요.<br>답장은 <a href="#mailbox" style="color:var(--gold)">답장함</a>에서 찾아 주세요.<br>다음 크리스마스에, 느린 시계탑 앞에서 또 만나요.</p>
+    </div>
+  </section>
+
+  <section id="mailbox" role="tabpanel" aria-labelledby="tab-mailbox" hidden>
+    <form class="letter lookup" id="lookup" novalidate>
+      <p class="to">답장함<br><strong>민기의 답장 찾기</strong></p>
+      <div class="row">
+        <div class="field" id="f-lnick">
+          <label for="lnick">닉네임</label>
+          <input type="text" id="lnick" maxlength="30" autocomplete="off" placeholder="편지에 쓴 닉네임">
+          <span class="err">닉네임을 적어 주세요.</span>
+        </div>
+        <div class="field" id="f-lnum">
+          <label for="lnum">편지 번호</label>
+          <input type="text" id="lnum" inputmode="numeric" autocomplete="off" placeholder="0000">
+          <span class="err">숫자 네 자리로 적어 주세요.</span>
+        </div>
+      </div>
+      <p class="mailbox-note">편지에 적은 닉네임과 편지 번호를 그대로 넣어 주세요. 띄어쓰기도 똑같이요.</p>
+      <button type="submit" class="send" id="lsend">우체통 열기</button>
+    </form>
+
+    <div class="notyet" id="notyet" hidden role="status" aria-live="polite">
+      <h2>아직 답장이 오는 중이에요</h2>
+      <p>느린 시계로는 하루, 바깥에서는 열흘쯤 걸릴지도 몰라요.<br>닉네임과 편지 번호가 편지에 쓴 것과 같은지도 한 번 확인해 주세요.</p>
+    </div>
+    <p class="notyet" id="lookerr" hidden>우체통이 꽁꽁 얼어서 열리지 않았어요. 잠시 뒤 다시 열어 주세요.</p>
+
+    <article class="reply" id="reply" hidden aria-live="polite">
+      <div class="postmark" aria-hidden="true"><span>느린 시계 소인</span><strong>12-25</strong><span>크리스마스 마을</span></div>
+      <p class="to">받는 사람<br><strong id="rNick"></strong> <span id="rNum"></span></p>
+      <div class="quote" id="rQuote" hidden><small>보내 주신 편지 중에서</small><span id="rQuoteText"></span></div>
+      <p class="reply-body" id="rBody"></p>
+      <p class="from"><span id="rDate"></span><span>소원 우체국 3번 창구에서</span><b>산타 민기</b></p>
+    </article>
+  </section>
+
+  <section class="notice">
+    <h3>우체국 안내</h3>
+    <ul>
+      <li>편지는 <b>12월 31일 자정</b>까지 받아요.</li>
+      <li>민기의 답장은 위쪽 <b>답장함</b>에 하나씩 도착해요. 모든 편지에 답장하지는 못할 수도 있지만, 모든 편지를 끝까지 읽어요.</li>
+      <li>실명, 연락처, 학교처럼 나를 알아볼 수 있는 정보는 적지 말아 주세요.</li>
+      <li>실제 선물은 보내 드리지 않아요. 민기의 답장이 선물이에요.</li>
+      <li>이곳은 소설 〈산타 베이비〉 속 우체국이에요. 답장은 작가가 민기의 마음으로 써요.</li>
+    </ul>
+  </section>
+
+  <footer>산타 베이비 · 글 묵시록</footer>
+</main>
+
+<script>
+(function(){
+  /* ===== 구글 폼 연결 ===== */
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScOWedAlulqipvqwQeiTPXNfC29CfArP0jgBxp5XOXXqyWTwQ/formResponse";
+  var ENTRY = {
+    nick: "entry.2092238618",
+    num:  "entry.1556369182",
+    body: "entry.479301265",
+    wish: "entry.1753222212",
+    open: "entry.588393791"
+  };
+  /* 접수 마감: 2027-01-01 00:00 (한국 시간) */
+  var CLOSE_AT = new Date("2027-01-01T00:00:00+09:00");
+
+  var form = document.getElementById("letter");
+  var result = document.getElementById("result");
+  var closed = document.getElementById("closed");
+  var sendBtn = document.getElementById("send");
+  var formErr = document.getElementById("formerr");
+
+  if (Date.now() >= CLOSE_AT.getTime()) {
+    form.style.display = "none";
+    closed.style.display = "block";
+  }
+
+  var num = document.getElementById("num");
+  num.addEventListener("input", function(){ num.value = num.value.replace(/\D/g, "").slice(0,4); });
+
+  function mark(id, bad){ document.getElementById(id).classList.toggle("bad", bad); }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    formErr.style.display = "none";
+    var nick = document.getElementById("nick").value.trim();
+    var n = num.value.trim();
+    var body = document.getElementById("body").value.trim();
+    var wish = document.getElementById("wish").value.trim();
+    var openEl = form.querySelector("input[name=open]:checked");
+
+    var ok = true;
+    mark("f-nick", !nick) ; if(!nick) ok = false;
+    var nOk = /^\d{4}$/.test(n); mark("f-num", !nOk); if(!nOk) ok = false;
+    mark("f-body", !body); if(!body) ok = false;
+    mark("f-wish", !wish); if(!wish) ok = false;
+    mark("f-open", !openEl); if(!openEl) ok = false;
+    if (!ok) {
+      var firstBad = form.querySelector(".bad");
+      if (firstBad) firstBad.scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+
+    var data = new URLSearchParams();
+    data.append(ENTRY.nick, nick);
+    data.append(ENTRY.num, n);
+    data.append(ENTRY.body, body);
+    data.append(ENTRY.wish, wish);
+    data.append(ENTRY.open, openEl.value);
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = "우체국으로 가는 중…";
+
+    fetch(FORM_URL, { method:"POST", mode:"no-cors", body:data })
+      .then(function(){
+        document.getElementById("numShow").textContent = n;
+        form.classList.add("sent");
+        setTimeout(function(){
+          form.style.display = "none";
+          result.classList.add("show");
+          result.scrollIntoView({behavior:"smooth", block:"start"});
+        }, 900);
+      })
+      .catch(function(){
+        formErr.style.display = "block";
+      })
+      .then(function(){
+        sendBtn.disabled = false;
+        sendBtn.textContent = "편지 부치기";
+      });
+  });
+
+  document.getElementById("again").addEventListener("click", function(){
+    form.reset();
+    form.querySelectorAll(".bad").forEach(function(el){ el.classList.remove("bad"); });
+    result.classList.remove("show");
+    form.classList.remove("sent");
+    form.style.display = "";
+    form.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  /* ===== 탭 ===== */
+  var tabWrite = document.getElementById("tab-write"), tabMail = document.getElementById("tab-mailbox");
+  var panelWrite = document.getElementById("letterWrap"), panelMail = document.getElementById("mailbox");
+  function show(which){
+    var mail = which === "mailbox";
+    tabWrite.setAttribute("aria-selected", String(!mail));
+    tabMail.setAttribute("aria-selected", String(mail));
+    panelWrite.hidden = mail; panelMail.hidden = !mail;
+  }
+  tabWrite.addEventListener("click", function(){ show("write"); history.replaceState(null, "", location.pathname); });
+  tabMail.addEventListener("click", function(){ show("mailbox"); history.replaceState(null, "", "#mailbox"); });
+  window.addEventListener("hashchange", function(){ show(location.hash === "#mailbox" ? "mailbox" : "write"); });
+  if (location.hash === "#mailbox") show("mailbox");
+
+  /* ===== 답장함 ===== */
+  var lookup = document.getElementById("lookup"), lnum = document.getElementById("lnum");
+  var replyEl = document.getElementById("reply"), notyet = document.getElementById("notyet"), lookerr = document.getElementById("lookerr");
+  var lsend = document.getElementById("lsend");
+  lnum.addEventListener("input", function(){ lnum.value = lnum.value.replace(/\D/g, "").slice(0,4); });
+  function norm(t){ return String(t || "").normalize("NFC").trim(); }
+
+  lookup.addEventListener("submit", function(e){
+    e.preventDefault();
+    var nick = norm(document.getElementById("lnick").value), n = norm(lnum.value);
+    var ok = true;
+    mark("f-lnick", !nick); if (!nick) ok = false;
+    var nOk = /^\d{4}$/.test(n); mark("f-lnum", !nOk); if (!nOk) ok = false;
+    if (!ok) return;
+    replyEl.hidden = true; notyet.hidden = true; lookerr.hidden = true;
+    lsend.disabled = true; lsend.textContent = "우체통 여는 중…";
+    fetch("replies.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(list){
+        var hit = null;
+        (Array.isArray(list) ? list : []).forEach(function(it){
+          if (norm(it.nick) === nick && norm(it.num) === n) hit = it;
+        });
+        if (!hit || !norm(hit.reply)) { notyet.hidden = false; return; }
+        document.getElementById("rNick").textContent = norm(hit.nick) + " 님";
+        document.getElementById("rNum").textContent = "· 편지 번호 " + n;
+        var q = norm(hit.quote);
+        document.getElementById("rQuote").hidden = !q;
+        document.getElementById("rQuoteText").textContent = q;
+        document.getElementById("rBody").textContent = String(hit.reply).replace(/\r\n/g, "\n").trim();
+        document.getElementById("rDate").textContent = norm(hit.date);
+        replyEl.hidden = false;
+        replyEl.style.animation = "none"; void replyEl.offsetWidth; replyEl.style.animation = "";
+        replyEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      })
+      .catch(function(){ lookerr.hidden = false; })
+      .then(function(){ lsend.disabled = false; lsend.textContent = "우체통 열기"; });
+  });
+
+  /* ===== 눈 ===== */
+  var cv = document.getElementById("snow"), ctx = cv.getContext("2d");
+  var flakes = [], W = 0, H = 0, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){
+    var d = window.devicePixelRatio || 1;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * d; cv.height = H * d; cv.style.width = W + "px"; cv.style.height = H + "px";
+    ctx.setTransform(d,0,0,d,0,0);
+    var count = Math.round(Math.min(110, W * H / 12000));
+    flakes = [];
+    for (var i = 0; i < count; i++) flakes.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2.2+.6, s:Math.random()*.6+.25, w:Math.random()*Math.PI*2});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    for (var i = 0; i < flakes.length; i++){
+      var f = flakes[i];
+      if (!reduce) { f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .3; }
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random()*W; }
+      ctx.globalAlpha = .35 + f.r/4;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  window.addEventListener("resize", size);
+  size(); draw();
+})();
+</script>
+</body>
+</html>
